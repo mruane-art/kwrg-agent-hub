@@ -176,6 +176,10 @@ a.li:hover{background:var(--sunken)}
 .bar i{display:block;height:100%}
 .pgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));align-items:start}
 .pcard{display:flex;flex-direction:column;overflow:hidden}
+.stat-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;padding:0;overflow:hidden}
+.stat-img{display:block;background:#f4f4f4;border-right:1px solid var(--line)}.stat-img img{display:block;width:100%;height:100%;object-fit:contain}
+.stat-body{padding:22px 24px}.stat-body h3{font-family:var(--display);font-size:24px;margin:4px 0 4px}
+@media (max-width:760px){.stat-card{grid-template-columns:1fr}.stat-img{border-right:0;border-bottom:1px solid var(--line)}}
 .perk{padding:0;overflow:hidden;margin-bottom:16px}
 .perk-top{display:flex;justify-content:space-between;gap:20px;padding:24px 24px 18px;background:linear-gradient(135deg,var(--red-soft),transparent 70%);flex-wrap:wrap}
 .perk-top>div:first-child{flex:1;min-width:240px}
@@ -584,6 +588,7 @@ const CONTENT = {
   suggestionForm: "https://form.jotform.com/263084624761056",
   /* Upcoming events — newest additions anywhere; past events hide automatically.
      Format: {title:"", date:"YYYY-MM-DD", time:"11:00 AM", st:"BOTH"|"PA"|"NJ", where:"", desc:""} */
+  stats: {title:"KWRG YTD 2026 Production", sub:"Units & dollar volume vs. local brokerages · Jan 1 – Nov 15, 2026 · Bright MLS", preview:"files/kwrg-2026-ytd-production-preview.jpg", pdf:"files/KWRG-2026-YTD-Production.pdf", png:"files/kwrg-2026-ytd-production.png"},
   perks: [
     {name:"FOREWARN — Realtor safety app", kicker:"Agent safety · TCSR members", price:"Free", per:"", tag:"TCSR member perk", st:"PA", url:"mailto:johara@tcsr.realtor?subject=FOREWARN%20access%20request", cta:"Request access from TCSR",
      blurb:"Know who you're meeting before you meet them. FOREWARN gives you instant due diligence on a prospect with as little as a phone number or name \u2014 verify their identity and see criminal records, bankruptcies, liens, judgments, address history and property records. Use it before every showing or first meeting with someone new. Free through our Tri-County Suburban REALTORS\u00ae membership.",
@@ -978,11 +983,18 @@ PAGES.money = async v => {
 };
 
 /* ---------------- MARKETING ---------------- */
+const statsCard = () => { const S=CONTENT.stats; if(!S) return ""; return `<section class="card stat-card">
+  <a class="stat-img" href="${esc(S.pdf)}" data-name="${esc(S.title)}"><img src="${esc(S.preview)}" alt="${esc(S.title)} chart" loading="lazy"></a>
+  <div class="stat-body"><span class="perk-kick">For your listing presentations</span><h3>${esc(S.title)}</h3><p class="note">${esc(S.sub)}</p>
+  <p style="font-size:14px;margin:10px 0 14px">KW Realty Group tops the chart with <b>$396M and 827 units</b> sold year to date, nearly double the next brokerage, across Delaware, Montgomery, Bucks, Chester, Berks and Philadelphia counties. Drop this slide into your listing presentation to show sellers the strength of our brokerage.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${esc(S.pdf)}" download="KWRG-2026-YTD-Production.pdf" style="background:var(--red);border-color:var(--red);color:#fff">${svg("forms",'width="14" height="14"')} Download PDF</a><a class="btn" href="${esc(S.png)}" download="KWRG-2026-YTD-Production.png">Download image (PNG)</a></div></div></section>`; };
+
 PAGES.marketing = v => {
   const M=CONTENT.marketing;
   v.innerHTML = head("Brand","Marketing","Brokerage-approved templates, logos and brand files for both offices.")+`
   <div class="card pad" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
     <div><h3 class="st" style="margin:0 0 4px">KW Canva hub</h3><p class="note" style="margin:0">Brokerage-approved templates and brand-compliant designs.</p></div>${linkOr(M.canva,"Open Canva KW","btn primary")}</div>
+  ${statsCard()}
   <div class="card"><div class="bhead"><div><h3 style="margin:0">Logo & brand assets</h3><div class="note">Official logo files for each office</div></div></div>
     <div class="tw"><table><thead><tr><th>Logo</th><th>Dark background</th><th>Light background</th></tr></thead><tbody>
     ${M.assets.map(a=>`<tr><td style="font-weight:600">${esc(a.name)}</td>${[["dark","#17181C"],["light","#FFFFFF"]].map(([k,bg])=>`<td>${a[k]?`<a href="${esc(a[k])}" data-name="${esc(a.name)} logo ${k} background" style="display:inline-flex;flex-direction:column;gap:6px;text-decoration:none"><span style="display:grid;place-items:center;width:150px;height:72px;max-width:100%;border-radius:8px;border:1px solid var(--line);background:${bg};padding:8px"><img src="${esc(a[k])}" alt="${esc(a.name)} logo, ${k} background" style="max-width:100%;max-height:100%;object-fit:contain"></span><span style="font-size:13px;font-weight:600;color:var(--red)">Open file</span></a>`:TODO}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
@@ -1104,6 +1116,7 @@ PAGES.office = v => {
     ${o.license?`<div class="lic"><div><span class="lic-k">${esc(o.state)} Brokerage License #</span><span class="lic-v num">${esc(o.license)}</span></div><button class="copy" onclick="copyText('${esc(o.license)}',this)">Copy</button></div>`:""}
     <dl class="kv" style="margin-top:12px"><dt>Address</dt><dd>${esc(o.address)}</dd><dt>Phone</dt><dd><span class="num">${esc(o.phone)}</span><button class="copy" onclick="copyText('${esc(o.phone)}',this)">Copy</button></dd><dt>Fax</dt><dd>${val(o.fax)}</dd><dt>Hours</dt><dd>${o.hours?esc(o.hours):'<span class="todo">Needed</span>'}</dd></dl></div>`).join("")}</div></section>
   <section class="card"><div class="bhead"><h3 style="margin:0">WiFi</h3><span class="note">Agents only</span></div><div class="tw"><table><thead><tr><th>Location</th><th>Network</th><th>Password</th></tr></thead><tbody>${CONTENT.wifi.map(w=>`<tr><td>${esc(w.location)}</td><td>${w.network?esc(w.network):'<span class="todo">Needed</span>'}</td><td class="num">${w.password?esc(w.password):"—"}</td></tr>`).join("")}</tbody></table></div></section>
+  ${statsCard()}
   <section><h3 class="st">Broker</h3><div class="grid g3" style="max-width:520px">${CONTENT.brokers.filter(b=>STATE_FILTER==="ALL"||b.scope.includes(STATE_FILTER)).map(person).join("")}</div></section>
   <section><h3 class="st">Market center leadership</h3><div class="grid g3">${CONTENT.leadership.map(person).join("")}</div></section>
   <section class="card"><div class="bhead"><h3 style="margin:0">Frequently asked</h3></div>${CONTENT.faq.map((f,i)=>`<details style="border-bottom:1px solid var(--line);padding:12px 18px"><summary style="cursor:pointer;font-weight:600">${esc(f.q)}</summary><p style="margin:8px 0 0;color:var(--muted)">${f.a?esc(f.a):'<span class="todo">Answer needed</span>'}</p></details>`).join("")}</section>`;
@@ -1406,7 +1419,7 @@ async function openDoc(url,name){
   }
 }
 document.addEventListener("click",e=>{
-  const a=e.target.closest('a[href^="files/"]'); if(!a) return;
+  const a=e.target.closest('a[href^="files/"]'); if(!a || a.hasAttribute("download")) return;
   e.preventDefault();
   const name=a.dataset.name || a.querySelector(".t")?.textContent || a.textContent.trim() || "Document";
   openDoc(a.getAttribute("href"), name.trim());
