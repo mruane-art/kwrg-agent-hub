@@ -617,8 +617,8 @@ const CONTENT = {
      note:"<b>Check before you post.</b> Rejig templates may need edits to meet state advertising rules, brokerage policy and MLS rules \u2014 PA agents: include the broker\u2019s name and phone number in equal size (\u00a7 35.305).",
      links:[]}
 ,
-    {name:"KW Marketing Bar (MBar)", kicker:"Marketing · KW agents", price:"$99", per:"", tag:"Holiday special · thru Dec 31", st:"BOTH", url:"https://kwmarketingbar.com/", cta:"Open KW Marketing Bar",
-     blurb:"KW's own in-house, full-service marketing agency, exclusive to KW market centers and agents. Order done-for-you marketing pieces, custom branding and printing so you can spend your time with clients. Sign in with your KW login. December special: three brand-new holiday listing designs for $99 (reg. $125) through Dec 31.",
+    {name:"KW Marketing Bar (MBar)", kicker:"Marketing · KW agents", price:"", per:"", st:"BOTH", url:"https://kwmarketingbar.com/", cta:"Open KW Marketing Bar",
+     blurb:"KW's own in-house, full-service marketing agency, exclusive to KW market centers and agents. Order done-for-you marketing pieces, custom branding and printing so you can spend your time with clients. Sign in with your KW login.",
      groups:[
       {h:"What agents can get", items:["MBar Dashboard \u2014 done-for-you key marketing pieces to start closing deals fast","Custom branding for your own business","A la carte items when you need something customized","KW graphics and printing services","Agent LuxSuite \u2014 polished luxury marketing","Strategy services \u2014 consultants for short- and long-term wins"]},
       {h:"Free office hours on Zoom (Eastern time)", items:["Agent Onboarding \u2014 Wednesdays at 1 PM","Ask Me Anything for active users \u2014 Thursdays at 2 PM","LuxSuite \u2014 every other Friday at 2 PM"]}
@@ -1072,7 +1072,7 @@ PAGES.perks = v => {
   v.innerHTML = head("Just for you","KWRG Perks","Exclusive deals and discounts for KWRG agents in our PA and NJ offices.")+
   (L.length?L.map(p=>`<article class="card perk">
     <div class="perk-top"><div><span class="perk-kick">${esc(p.kicker)}</span><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p></div>
-      <div class="perk-price"><span class="perk-tag">${esc(p.tag||"KWRG agent special")}</span><b class="num">${esc(p.price)}<small>${esc(p.per)}</small></b></div></div>
+      ${p.price?`<div class="perk-price"><span class="perk-tag">${esc(p.tag||"KWRG agent special")}</span><b class="num">${esc(p.price)}<small>${esc(p.per)}</small></b></div>`:""}</div>
     ${p.groups?`<div class="perk-groups">${p.groups.map(g=>`<div><h4>${esc(g.h)}</h4><ul>${g.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>`:""}
     ${p.steps?`<div class="perk-steps"><h4>Get started</h4><ol>${p.steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`:""}
     ${p.note?`<div class="perk-note">${p.note}</div>`:""}
